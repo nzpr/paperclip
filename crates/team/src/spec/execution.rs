@@ -1,4 +1,4 @@
-//! Workflow execution formalism for wakeups, locks, runs, and agent invocation.
+//! Team execution formalism for wakeups, locks, runs, and agent invocation.
 
 use agent::spec::AgentAlg;
 
@@ -55,7 +55,7 @@ pub trait RunLifecycleAlg {
     fn cancel(&self, run_id: Self::RunId) -> Option<Self::Run>;
 }
 
-/// Meaning of resumable workflow state.
+/// Meaning of resumable team state.
 pub trait SessionFormalismAlg {
     type AgentId;
     type TaskKey;
@@ -83,8 +83,8 @@ pub trait SessionFormalismAlg {
     fn should_reset_task_session(&self, task_key: Option<Self::TaskKey>) -> bool;
 }
 
-/// Meaning of binding workflow work items to a generic agent interface.
-pub trait WorkflowAgentBindingAlg {
+/// Meaning of binding team work items to a generic agent interface.
+pub trait TeamAgentBindingAlg {
     type Agent: AgentAlg;
     type AgentId;
     type WorkItemId;
@@ -92,9 +92,9 @@ pub trait WorkflowAgentBindingAlg {
     type DerivedContext;
 
     /// Laws:
-    /// - workflow owns assignment and context derivation.
+    /// - team semantics own assignment and context derivation.
     /// - agent request construction depends only on the selected work item and its derived context.
-    /// - workflow observes agent responses through the abstract agent interface, not implementation details.
+    /// - the team layer observes agent responses through the abstract agent interface, not implementation details.
     fn assignment_for(&self, work_item_id: Self::WorkItemId) -> Option<Self::Assignment>;
     fn assigned_agent(&self, assignment: &Self::Assignment) -> Self::AgentId;
     fn request_for(

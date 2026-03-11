@@ -1,9 +1,9 @@
-//! Organization and work-graph semantics.
+//! Team organization and work-scope semantics.
 //!
-//! This module captures the structure that execution ranges over: company,
+//! This module captures the structure the team ranges over: company,
 //! reporting tree, goal tree, project index, and issue forest.
 
-/// Meaning of a company-scoped workflow organization.
+/// Meaning of a company-scoped team organization.
 pub trait OrganizationAlg {
     type CompanyId;
     type AgentId;
@@ -42,22 +42,4 @@ pub trait WorkScopeAlg {
     fn effective_scope(&self, issue_id: Self::IssueId) -> Self::Scope;
     fn project_for_scope(&self, scope: &Self::Scope) -> Option<Self::Project>;
     fn goal_for_scope(&self, scope: &Self::Scope) -> Option<Self::Goal>;
-}
-
-/// Meaning of interpreting a project definition as executable work.
-///
-/// The system interprets an issue tree with inherited context. That is closest
-/// to a histomorphism: each node is viewed together with its ancestry-derived
-/// annotations and previously materialized context.
-pub trait WorkHistomorphismAlg {
-    type IssueId;
-    type AnnotatedNode;
-    type DerivedContext;
-
-    /// Laws:
-    /// - derivation retains the node's ancestry, not just its local payload.
-    /// - derived context is stable until the issue/project/goal graph changes.
-    /// - descendants can be interpreted using parent-derived context without reintroducing ambiguity.
-    fn annotate_issue(&self, issue_id: Self::IssueId) -> Self::AnnotatedNode;
-    fn derive_context(&self, issue_id: Self::IssueId) -> Self::DerivedContext;
 }

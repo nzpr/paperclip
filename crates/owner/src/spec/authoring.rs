@@ -30,7 +30,7 @@ pub trait PortfolioAuthoringAlg {
     ) -> Self::Workspace;
 }
 
-/// Meaning of authoring a task as workflow input.
+/// Meaning of authoring a task as project input.
 pub trait TaskAuthoringAlg {
     type CompanyId;
     type OwnerId;
@@ -67,7 +67,7 @@ pub trait TaskAnnotationAlg {
     /// Laws:
     /// - comments refine or redirect task interpretation without replacing task identity.
     /// - mentions are semantic wake signals, not just text decorations.
-    /// - annotation order matters for subsequent workflow interpretation.
+    /// - annotation order matters for subsequent team interpretation.
     fn comment(
         &self,
         task_id: Self::TaskId,
@@ -77,16 +77,43 @@ pub trait TaskAnnotationAlg {
     fn mentions(&self, comment: &Self::Comment) -> Vec<Self::Mention>;
 }
 
-/// Meaning of converting owner-authored mutations into workflow-visible effects.
-pub trait OwnerWorkflowProjectionAlg {
-    type Task;
+/// Meaning of owner-authored commentary over arbitrary project-definition data.
+pub trait ProjectDataAnnotationAlg {
+    type ProjectId;
+    type DataRef;
+    type CommentId;
+    type OwnerId;
     type Comment;
-    type WorkflowSignal;
+    type CommentBody;
 
     /// Laws:
-    /// - assignment creates workflow-visible ownership candidates.
+    /// - every owner-visible project datum is commentable through a stable reference.
+    /// - comments may target graph nodes, graph edges, optional placeholders, or ordinary project metadata.
+    /// - comments refine interpretation of the addressed datum without replacing project identity.
+    fn comment_on_data(
+        &self,
+        project_id: Self::ProjectId,
+        data_ref: Self::DataRef,
+        owner_id: Self::OwnerId,
+        body: Self::CommentBody,
+    ) -> Self::Comment;
+    fn comments_on_data(
+        &self,
+        project_id: Self::ProjectId,
+        data_ref: Self::DataRef,
+    ) -> Vec<Self::Comment>;
+}
+
+/// Meaning of converting owner-authored mutations into team-visible effects.
+pub trait OwnerTeamProjectionAlg {
+    type Task;
+    type Comment;
+    type TeamSignal;
+
+    /// Laws:
+    /// - assignment creates team-visible ownership candidates.
     /// - non-backlog assignment may induce a wake signal.
     /// - comments may induce mention wakes or reopen wakes without altering task identity.
-    fn project_task(&self, task: &Self::Task) -> Vec<Self::WorkflowSignal>;
-    fn project_comment(&self, comment: &Self::Comment) -> Vec<Self::WorkflowSignal>;
+    fn project_task(&self, task: &Self::Task) -> Vec<Self::TeamSignal>;
+    fn project_comment(&self, comment: &Self::Comment) -> Vec<Self::TeamSignal>;
 }

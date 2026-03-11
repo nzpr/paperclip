@@ -7,7 +7,7 @@
 TASK-RUST-OWNER-SPEC-001
 
 ## Summary
-Extracted a separate Rust `owner` crate for the semantics of human-authored work definition. The crate describes owner intent, goal/project/task authoring, annotations such as comments and mentions, and projection of those mutations into workflow-visible signals.
+Extracted a separate Rust `owner` crate for the semantics of human-authored work definition. The crate describes owner intent, goal/project/task authoring, annotations such as comments and mentions, and projection of those mutations into team-visible signals.
 
 ## Artifacts
 - `crates/owner/Cargo.toml`
@@ -30,6 +30,6 @@ Extracted a separate Rust `owner` crate for the semantics of human-authored work
   - `cargo test`
 
 ## Assumptions
-- Human task definition is a declaration layer over workflow state.
-- Assignment, comments, and mentions are the primary owner-to-workflow projection mechanisms.
-- The owner crate should depend only on workflow semantics.
+- Human task definition is a declaration layer over team state.
+- Assignment, comments, and mentions are the primary owner-to-team projection mechanisms.
+- The owner crate should depend only on team semantics.

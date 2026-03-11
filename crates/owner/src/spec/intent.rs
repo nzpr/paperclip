@@ -33,7 +33,7 @@ pub trait OwnerIntentAlg {
     ) -> Self::Intent;
 }
 
-/// Meaning of lowering owner intent into workflow-shaped declarations.
+/// Meaning of lowering owner intent into project-shaped declarations.
 pub trait OwnerIntentLoweringAlg {
     type Intent;
     type GoalDefinition;
@@ -42,7 +42,7 @@ pub trait OwnerIntentLoweringAlg {
 
     /// Laws:
     /// - lowering is deterministic for the same owner intent.
-    /// - lowered tasks carry enough structure to join the workflow graph.
+    /// - lowered tasks carry enough structure to join the project graph.
     /// - parent/project/goal references are preserved or made explicit during lowering.
     fn lower_goals(&self, intent: &Self::Intent) -> Vec<Self::GoalDefinition>;
     fn lower_projects(&self, intent: &Self::Intent) -> Vec<Self::ProjectDefinition>;

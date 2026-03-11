@@ -1,4 +1,4 @@
-# Decision: Model human task definition as an owner crate over workflow
+# Decision: Model human task definition as an owner crate over team planning
 
 ## Task
 TASK-RUST-OWNER-SPEC-001
@@ -7,26 +7,26 @@ TASK-RUST-OWNER-SPEC-001
 2026-03-11
 
 ## Context
-The next semantic slice is how a human owner defines work: creating goals, projects, workspaces, issues, assignments, and comments that enter the workflow system. This is not the same as workflow execution, and it is not part of the agent abstraction.
+The next semantic slice is how a human owner defines work: creating goals, projects, workspaces, issues, assignments, and comments that enter the team planning system. This is not the same as team execution, and it is not part of the agent abstraction.
 
 ## Options Considered
-- Keep owner-authored task definition embedded inside the workflow crate.
-- Extract a separate owner crate that depends only on workflow semantics.
+- Keep owner-authored task definition embedded inside the team crate.
+- Extract a separate owner crate that depends only on team semantics.
 
 ## Decision
-Create `crates/owner` as a separate crate for owner-authored task definition semantics, depending only on `workflow`.
+Create `crates/owner` as a separate crate for owner-authored task definition semantics, depending only on `team`.
 
 ## Reasoning
 Owner input is its own layer:
 - it is declarative rather than executable
 - it allocates and refines work graph nodes
-- it projects into workflow through assignments, comments, and mentions
+- it projects into team planning through assignments, comments, and mentions
 
-That boundary keeps human authoring distinct from workflow scheduling and agent execution.
+That boundary keeps human authoring distinct from team scheduling and agent execution.
 
 ## Consequences
-- The repo now has three semantic layers: `agent`, `workflow`, `owner`.
-- Owner semantics can evolve without polluting workflow or agent abstractions.
+- The repo now has three semantic layers: `agent`, `team`, `owner`.
+- Owner semantics can evolve without polluting team or agent abstractions.
 - The crate currently captures denotational structure only; no runtime implementation was added.
 
 ## Scope

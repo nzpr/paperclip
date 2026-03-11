@@ -2,8 +2,9 @@
 name = "owner"
 version = "0.1.0"
 edition = "2021"
-description = "Owner-authored task definition semantics over workflow"
+description = "Owner-authored project definition semantics and team interaction"
 license = "MIT"
 
 [dependencies]
-workflow = { path = "../workflow" }
+project = { path = "../project" }
+team = { path = "../team" }
