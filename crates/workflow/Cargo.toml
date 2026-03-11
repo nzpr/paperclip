@@ -1,0 +1,9 @@
+[package]
+name = "workflow"
+version = "0.1.0"
+edition = "2021"
+description = "Workflow and organization semantics over the generic agent interface"
+license = "MIT"
+
+[dependencies]
+agent = { path = "../agent" }
