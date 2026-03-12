@@ -37,3 +37,16 @@ tmp/
 .vscode/
 .claude/settings.local.json
 .paperclip-local/
+.codex_session
+.jim/
+skill/
+.github/workflows/jim-contract.yml
+AGENTS.md
+docs/adr/
+docs/decisions/
+docs/playbooks/
+evolution/
+scripts/audit/
+docs/adr/TEMPLATE.md
+docs/decisions/TEMPLATE.md
+docs/playbooks/TEMPLATE.md

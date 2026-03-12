@@ -1,142 +1,67 @@
-# AGENTS.md
+# Jim Agent Contract
 
-Guidance for human and AI contributors working in this repository.
+## Mission
 
-## 1. Purpose
+Deliver high-velocity coding while preserving instruction-following quality and auditable decision history.
 
-Paperclip is a control plane for AI-agent companies.
-The current implementation target is V1 and is defined in `doc/SPEC-implementation.md`.
+## Non-Negotiables
 
-## 2. Read This First
+1. Follow repository and task instructions exactly.
+2. Do research and planning before implementation on non-trivial tasks.
+3. Record decisions in `docs/adr/` or `docs/decisions/`.
+4. Record evolution events in `evolution/events/`.
+5. Do not hide uncertainty; ask or log assumptions.
 
-Before making changes, read in this order:
+## Operating Loop
 
-1. `doc/GOAL.md`
-2. `doc/PRODUCT.md`
-3. `doc/SPEC-implementation.md`
-4. `doc/DEVELOPING.md`
-5. `doc/DATABASE.md`
+1. Read scope and constraints.
+2. Research target files and write plan.
+3. Implement in small slices.
+4. Validate with explicit checks.
+5. Commit meaningful completed work and disposition any other semantically meaningful dirty state.
+6. Write/update decision record.
+7. Log evolution event with evidence.
 
-`doc/SPEC.md` is long-horizon product context.
-`doc/SPEC-implementation.md` is the concrete V1 build contract.
+## Commit Discipline
 
-## 3. Repo Map
+- For implementation tasks that produce meaningful code/config/docs changes, create a commit before concluding the task.
+- Do not conclude with semantically meaningful dirty changes in an ambiguous state. Every such change must be committed, explicitly deferred by the user, or explicitly discarded.
+- Do not rely on session resume state as a substitute for commit history.
+- If the user says "do not commit" (or equivalent), skip commit and report the dirty state explicitly.
+- Keep commits scoped and descriptive; avoid mixing unrelated changes.
+- Treat reviewed outputs from agent-invoked external tools as part of the task slice. If they are semantically meaningful and in scope, commit them with the task instead of leaving them dirty.
+- If semantically meaningful changes were not made by the agent or their authorship/intent is uncertain, ask the user for approval before committing them.
+- If meaningful external changes are present, surface them explicitly and ask for disposition; do not silently leave them in the worktree.
+- When the user declines to commit external changes, report the exact remaining dirty paths and the reason they were left uncommitted.
+- If the user asks to correct or undo just-introduced unpushed work, rewrite the introducing commit(s) instead of creating a separate revert commit.
+- Preferred correction order for unpushed history: `git commit --amend` (single-commit fix), then non-interactive squash/rewrite (`git reset --soft` + recommit) when needed.
+- Use a separate revert/follow-up commit only when history is already pushed/shared or when the user explicitly requests preserving the original commit.
 
-- `server/`: Express REST API and orchestration services
-- `ui/`: React + Vite board UI
-- `packages/db/`: Drizzle schema, migrations, DB clients
-- `packages/shared/`: shared types, constants, validators, API path constants
-- `doc/`: operational and product docs
+## Talk-Only Autopilot
 
-## 4. Dev Setup (Auto DB)
+When the user is conversation-only:
 
-Use embedded PGlite in dev by leaving `DATABASE_URL` unset.
+1. Detect if a decision was made.
+2. Run local scripts directly (do not ask user to run commands):
+   - ADR: `bash ./scripts/audit/auto-audit.sh adr <slug>`
+   - Task decision: `bash ./scripts/audit/auto-audit.sh task <slug> <TASK-ID>`
+3. Populate created records before finishing the task.
+4. Report generated file paths in the response.
 
-```sh
-pnpm install
-pnpm dev
-```
+## Classification Rule
 
-This starts:
+- Long-term, cross-task, architectural impact -> `docs/adr/`
+- Task-specific and local tradeoff -> `docs/decisions/`
 
-- API: `http://localhost:3100`
-- UI: `http://localhost:3100` (served by API server in dev middleware mode)
+## Decision Churn Control
 
-Quick checks:
+- Default to one task decision file per `TASK-ID`.
+- If the change is a deterministic correction (implementation bug, requirement clarification, no new tradeoff), update the existing task decision and linked evolution event instead of creating a new decision/event pair.
+- Create a new decision note only when there is a genuinely new tradeoff, scope shift, or architecture/process direction change.
 
-```sh
-curl http://localhost:3100/api/health
-curl http://localhost:3100/api/companies
-```
+## Quality Gates
 
-Reset local dev DB:
-
-```sh
-rm -rf data/pglite
-pnpm dev
-```
-
-## 5. Core Engineering Rules
-
-1. Keep changes company-scoped.
-Every domain entity should be scoped to a company and company boundaries must be enforced in routes/services.
-
-2. Keep contracts synchronized.
-If you change schema/API behavior, update all impacted layers:
-- `packages/db` schema and exports
-- `packages/shared` types/constants/validators
-- `server` routes/services
-- `ui` API clients and pages
-
-3. Preserve control-plane invariants.
-- Single-assignee task model
-- Atomic issue checkout semantics
-- Approval gates for governed actions
-- Budget hard-stop auto-pause behavior
-- Activity logging for mutating actions
-
-4. Do not replace strategic docs wholesale unless asked.
-Prefer additive updates. Keep `doc/SPEC.md` and `doc/SPEC-implementation.md` aligned.
-
-## 6. Database Change Workflow
-
-When changing data model:
-
-1. Edit `packages/db/src/schema/*.ts`
-2. Ensure new tables are exported from `packages/db/src/schema/index.ts`
-3. Generate migration:
-
-```sh
-pnpm db:generate
-```
-
-4. Validate compile:
-
-```sh
-pnpm -r typecheck
-```
-
-Notes:
-- `packages/db/drizzle.config.ts` reads compiled schema from `dist/schema/*.js`
-- `pnpm db:generate` compiles `packages/db` first
-
-## 7. Verification Before Hand-off
-
-Run this full check before claiming done:
-
-```sh
-pnpm -r typecheck
-pnpm test:run
-pnpm build
-```
-
-If anything cannot be run, explicitly report what was not run and why.
-
-## 8. API and Auth Expectations
-
-- Base path: `/api`
-- Board access is treated as full-control operator context
-- Agent access uses bearer API keys (`agent_api_keys`), hashed at rest
-- Agent keys must not access other companies
-
-When adding endpoints:
-
-- apply company access checks
-- enforce actor permissions (board vs agent)
-- write activity log entries for mutations
-- return consistent HTTP errors (`400/401/403/404/409/422/500`)
-
-## 9. UI Expectations
-
-- Keep routes and nav aligned with available API surface
-- Use company selection context for company-scoped pages
-- Surface failures clearly; do not silently ignore API errors
-
-## 10. Definition of Done
-
-A change is done when all are true:
-
-1. Behavior matches `doc/SPEC-implementation.md`
-2. Typecheck, tests, and build pass
-3. Contracts are synced across db/shared/server/ui
-4. Docs updated when behavior or commands change
+- Instruction compliance: no skipped constraints.
+- Correctness: tests/checks pass or known failure documented.
+- Traceability: decision + evolution event linked.
+- Reversibility: changes are small and understandable.
